@@ -1,0 +1,64 @@
+/* Layout and type for the scroll story, the transit experiment and the footer. Theme colours live in themes/night. */
+/* The star colours match starColour() in data.ts. */
+:root { --star-cool: rgb(255 112 48); --star-orange: rgb(255 190 128); --star-sun: rgb(255 243 226); --star-hot: rgb(166 196 255); }
+html, body { overflow-x: clip; margin: 0; background: var(--color-background-body); }
+body { color: var(--color-text-primary); }
+h1, h2 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+a:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+a:active { color: var(--color-accent); }
+
+.title, .section-title, .step-title, .step-figure, .toll-figure, .clock-year, .verdict { font-family: var(--font-family-heading); font-stretch: 118%; }
+.title { font-size: clamp(2.6rem, 5.4vw, 5.6rem); line-height: 0.98; letter-spacing: -0.035em; font-weight: 560; max-width: 11ch; }
+.section-title { font-size: clamp(2.1rem, 3.3vw, 3.5rem); line-height: 1.02; letter-spacing: -0.03em; font-weight: 560; max-width: 15ch; }
+.lede { font-size: clamp(1.05rem, 1.35vw, 1.3rem); line-height: 1.5; max-width: 40ch; color: var(--color-text-primary); }
+
+.story { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; width: 100%; overflow: clip; }
+.sky { display: block; width: 100%; height: 100%; }
+.step { position: relative; box-sizing: border-box; min-height: 100vh; min-height: 100svh; justify-content: center; padding-inline: clamp(1.25rem, 5vw, 6rem); pointer-events: none; }
+.step a, .step button { pointer-events: auto; }
+.step-hero { margin-top: -100vh; margin-top: -100svh; }
+.step-hero::before, .step-body::before { content: ""; position: absolute; z-index: -1; }
+.step-body { max-width: 29rem; }
+.step-title { font-size: clamp(1.5rem, 2.2vw, 2.2rem); line-height: 1.12; letter-spacing: -0.02em; font-weight: 540; }
+.step-figure { display: block; font-size: clamp(4.2rem, 9vw, 9rem); line-height: 0.92; letter-spacing: -0.05em; font-weight: 600; margin-bottom: 0.12em; font-variant-numeric: tabular-nums; }
+.step-copy { font-size: 1.1rem; line-height: 1.55; }
+.step-copy, .lede, .title, .step-title { text-shadow: 0 0 14px var(--color-background-body), 0 0 4px var(--color-background-body); }
+
+.clock { flex-direction: row; align-items: center; gap: var(--spacing-5); margin-top: var(--spacing-4); }
+.clock-year { font-size: clamp(2.6rem, 4vw, 4rem); line-height: 1; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.heat { max-width: 15rem; }
+.heat-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--star-cool), var(--star-orange), var(--star-sun), var(--star-hot)); }
+.heat-ends { flex-direction: row; justify-content: space-between; }
+
+.tip { position: absolute; width: max-content; max-width: 250px; transform: translate(18px, -50%); padding: var(--spacing-2) var(--spacing-3); background: var(--color-background-muted); border-radius: var(--radius-element); pointer-events: none; z-index: 2; }
+.tip[data-flip] { transform: translate(calc(-100% - 18px), -50%); }
+
+.lab { position: relative; padding: clamp(5rem, 12vh, 9rem) clamp(1.25rem, 5vw, 6rem); gap: clamp(5rem, 16vh, 10rem); background: var(--color-background-body); }
+.lab-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: var(--spacing-5) clamp(2rem, 4vw, 5rem); }
+.lab-picture { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+.lab-head { align-self: end; }
+.lab-sky { display: block; width: 100%; height: clamp(420px, 80vh, 820px); cursor: ns-resize; touch-action: pan-x; }
+.verdict { font-size: clamp(1.8rem, 2.6vw, 2.7rem); line-height: 1.05; letter-spacing: -0.025em; font-weight: 560; color: var(--color-text-secondary); }
+.verdict[data-seen] { color: var(--color-accent); }
+.viewers { display: block; width: 100%; }
+.viewers .miss { fill: var(--color-border-emphasized); }
+.viewers .hit { fill: var(--color-accent); }
+.toll { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.toll-figure { font-size: clamp(7rem, 22vw, 21rem); line-height: 0.8; letter-spacing: -0.07em; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.footer { position: relative; padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 5vw, 6rem) var(--spacing-8); background: var(--color-background-surface); }
+.footer-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
+.footer-title { font-size: 1.25rem; font-weight: 560; }
+.footer-bar { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); }
+.waiting { min-height: 100vh; align-items: center; justify-content: center; }
+
+@media (max-width: 800px) {
+  .step { justify-content: flex-end; padding-bottom: 7vh; }
+  .step-hero { gap: var(--spacing-3); }
+  .step-figure { font-size: 4.4rem; }
+  .step-copy { font-size: 1.02rem; }
+  .lab-grid, .toll, .footer-columns { grid-template-columns: minmax(0, 1fr); }
+  .lab-picture { grid-row: auto; }
+  .lab-sky { height: 340px; }
+}

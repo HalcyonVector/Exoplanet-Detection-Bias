@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+*.local
+*.log
+.vscode/
+.idea/
+.DS_Store
+ROADMAP.md
