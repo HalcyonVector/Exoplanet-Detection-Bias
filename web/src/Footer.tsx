@@ -6,8 +6,7 @@ import {VStack} from '@astryxdesign/core/VStack';
 import {whole} from './data';
 import type {Results} from './data';
 
-/** Set this once the project is on GitHub; the source and license links appear with it. */
-const REPOSITORY: string | null = null;
+const REPOSITORY = 'https://github.com/HalcyonVector/Exoplanet-Detection-Bias';
 
 const Out = ({href, children}: {href: string; children: ReactNode}) => (
   <Link href={href} target="_blank" rel="noreferrer" hasUnderline color="primary">{children}</Link>
@@ -26,7 +25,7 @@ export function Footer({data}: {data: Results | null}) {
             How the ways we search for planets shape the list we end up with. A learning project, not affiliated with
             NASA, and not an estimate of how common planets are.
           </Text>
-          {REPOSITORY && <Text as="p" display="block"><Out href={REPOSITORY}>Source code</Out></Text>}
+          <Text as="p" display="block"><Out href={REPOSITORY}>Source code</Out></Text>
         </VStack>
         <VStack gap={3}>
           <Heading level={2} className="footer-title">Data</Heading>
@@ -47,8 +46,8 @@ export function Footer({data}: {data: Results | null}) {
       <VStack className="footer-bar">
         <Text>Built by <Text weight="semibold">Sagnik</Text></Text>
         <Text>GitHub: <Out href="https://github.com/HalcyonVector">@HalcyonVector</Out></Text>
-        {REPOSITORY && <Out href={REPOSITORY}>Repository</Out>}
-        {REPOSITORY && <Out href={`${REPOSITORY}/blob/main/LICENSE`}>MIT License</Out>}
+        <Out href={REPOSITORY}>Repository</Out>
+        <Out href={`${REPOSITORY}/blob/main/LICENSE`}>MIT License</Out>
       </VStack>
     </VStack>
   );

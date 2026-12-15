@@ -6,7 +6,7 @@ Built with Python (standard library only) for the analysis, and React, TypeScrip
 
 > **What it's for:** seeing why "most known planets hug their star" is mostly a fact about telescopes, and checking how rarely anyone looking at our own Solar System would notice Earth.
 
-**Live demo:** not deployed yet. See [Quick Start](#quick-start) to run it locally.
+**Live demo:** [halcyonvector.github.io/Exoplanet-Detection-Bias](https://halcyonvector.github.io/Exoplanet-Detection-Bias/)
 
 ![Opening view: 6,411 known planets drawn as dots circling one point, tinted by the temperature of their star, over the orbits of our own eight planets](docs/screenshots/sky.png)
 
@@ -107,6 +107,7 @@ The snapshot behind these findings is committed in `data/raw/`, so the numbers c
 | **Components** | Astryx | Custom dark theme in `web/src/themes/night` |
 | **Graphics** | Canvas 2D and SVG | Hand-written, with no chart library |
 | **Testing** | unittest, oxlint, TypeScript | Analysis rules, linting and type checks |
+| **Hosting** | GitHub Actions and GitHub Pages | Tests, builds and publishes every push to `main` |
 
 ---
 
@@ -124,12 +125,13 @@ No API keys or database required.
 View the results:
 
 ```bash
-cd web
+git clone https://github.com/HalcyonVector/Exoplanet-Detection-Bias.git
+cd Exoplanet-Detection-Bias/web
 npm ci
 npm run dev
 ```
 
-Reproduce the analysis from the committed snapshot:
+Reproduce the analysis from the committed snapshot, from the project folder:
 
 ```bash
 python analysis/bias.py
@@ -147,6 +149,7 @@ python analysis/bias.py
 ## Project Structure
 
 ```
+.github/workflows/       Tests, builds and publishes the page
 analysis/
   fetch.py               Downloads the archive table
   bias.py                Cleans the data, computes every figure, writes results.json
@@ -191,7 +194,7 @@ React page: sky, findings, transit experiment
 - **Planets each find stands for:** the inverse of that chance, averaged over the transit planets in each range of year length. [Winn and Fabrycky 2015](https://arxiv.org/abs/1410.4199) explain how full surveys correct for what they miss.
 - **Similar to a Solar System planet:** both orbit and measured mass within a factor of two.
 
-The page is fully static. The method, count and correction figures come from `results.json`; the transit experiment is calculated in the browser.
+The page is fully static and published to GitHub Pages by a workflow. The method, count and correction figures come from `results.json`; the transit experiment is calculated in the browser.
 
 ---
 
@@ -202,7 +205,7 @@ python -m unittest discover tests
 cd web && npm run lint && npm run build
 ```
 
-Seven tests check the rules the findings depend on: Kepler's third law gives 1 AU for an Earth-like year, published orbits take priority, Earth's transit chance is about 1 in 215 and never goes above 1, estimated masses are dropped, minimum masses are counted separately, and a match needs both distance and mass.
+Seven tests check the rules the findings depend on: Kepler's third law gives 1 AU for an Earth-like year, published orbits take priority, Earth's transit chance is about 1 in 215 and never goes above 1, estimated masses are dropped, minimum masses are counted separately, and a match needs both distance and mass. Every push also reruns the analysis and fails if `results.json` no longer matches the snapshot.
 
 ---
 
