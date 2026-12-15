@@ -1,9 +1,12 @@
+import copy
+import json
 import pathlib
 import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "analysis"))
 import bias
+import check_claims
 
 
 def row(**over):
@@ -42,6 +45,25 @@ class Bias(unittest.TestCase):
         self.assertTrue(bias.near(1.9, 0.6, 1, 1))
         self.assertFalse(bias.near(1.0, 2.1, 1, 1))
         self.assertFalse(bias.near(2.1, 1.0, 1, 1))
+
+
+class Claims(unittest.TestCase):
+    def setUp(self):
+        path = pathlib.Path(__file__).resolve().parent.parent / "web" / "public" / "results.json"
+        self.results = json.loads(path.read_text())
+
+    def test_published_results_support_the_page(self):
+        self.assertEqual(check_claims.problems(self.results, self.results), [])
+
+    def test_a_new_planet_close_to_earth_is_caught(self):
+        changed = copy.deepcopy(self.results)
+        changed["planets"].append(["New Earth b", 0, 2027, 1.0, 1.0, 1.0, 5700])
+        self.assertIn("New Earth b", " ".join(check_claims.problems(changed)))
+
+    def test_a_truncated_download_is_caught(self):
+        changed = copy.deepcopy(self.results)
+        changed["counts"]["kept"] = 3000
+        self.assertTrue(check_claims.problems(changed, self.results))
 
 
 if __name__ == "__main__":

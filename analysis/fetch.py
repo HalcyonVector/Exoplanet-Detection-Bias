@@ -14,7 +14,7 @@ COLUMNS = (
 
 
 def main():
-    query = urllib.parse.urlencode({"query": f"select {COLUMNS} from pscomppars", "format": "csv"})
+    query = urllib.parse.urlencode({"query": f"select {COLUMNS} from pscomppars order by pl_name", "format": "csv"})
     url = f"https://exoplanetarchive.ipac.caltech.edu/TAP/sync?{query}"
     with urllib.request.urlopen(url, timeout=180) as response:
         body = response.read()

@@ -57,6 +57,7 @@ All figures come from the archive as retrieved on 16 December 2026. Distances ar
 
 - **Every planet with a known orbit, 6,411 in all,** placed by distance from its star on a log scale and tinted by the star's temperature. Planets with no recorded star temperature are grey.
 - **Discovery replay** from 1992 to 2026, with a running count.
+- **Monthly refresh:** a scheduled job downloads the latest archive and republishes the page, so its counts keep moving after the findings above.
 - **Hover or tap any planet** for its name, method, discovery year, orbit and measured mass.
 
 ### The Findings, Step by Step
@@ -94,7 +95,11 @@ All figures come from the archive as retrieved on 16 December 2026. Distances ar
 | Missing orbit sizes | Filled from the period and star mass with Kepler's third law | 486 filled, 8 still unknown |
 | Planets on the mass chart | Need both an orbit and a measured mass | 3,354 plotted |
 
-The snapshot behind these findings is committed in `data/raw/`, so the numbers can be reproduced exactly.
+The latest snapshot is committed in `data/raw/`. The exact one behind these findings is kept under the tag [`findings-2026-12-16`](https://github.com/HalcyonVector/Exoplanet-Detection-Bias/tree/findings-2026-12-16), so the numbers can be reproduced.
+
+### Monthly Refresh
+
+On the 5th of each month a workflow fetches the archive, reruns the analysis and publishes the new results. Before anything goes live, `check_claims.py` tests the sentences written on the page against the new data, such as transits being about three in four of all planets, or only two planets being close to Earth. If one no longer holds, or the download looks cut short, the job fails and the page stays as it was.
 
 ---
 
@@ -131,17 +136,20 @@ npm ci
 npm run dev
 ```
 
-Reproduce the analysis from the committed snapshot, from the project folder:
+Reproduce the findings above, from the project folder:
 
 ```bash
+git checkout findings-2026-12-16
 python analysis/bias.py
 ```
 
-Fetch the latest archive first (this replaces the snapshot, so the numbers will drift from the ones above):
+Or analyse the latest archive, which replaces the snapshot (return to `main` first):
 
 ```bash
+git checkout main
 python analysis/fetch.py
 python analysis/bias.py
+python analysis/check_claims.py
 ```
 
 ---
@@ -149,12 +157,13 @@ python analysis/bias.py
 ## Project Structure
 
 ```
-.github/workflows/       Tests, builds and publishes the page
+.github/workflows/       Publishes the page, and refreshes the data monthly
 analysis/
   fetch.py               Downloads the archive table
   bias.py                Cleans the data, computes every figure, writes results.json
+  check_claims.py        Blocks a refresh that would make the page's text wrong
 data/raw/
-  pscomppars.csv         Archive snapshot behind the findings
+  pscomppars.csv         Latest archive snapshot
   meta.json              Date it was retrieved
 docs/screenshots/        Images used in this README
 tests/
@@ -205,12 +214,13 @@ python -m unittest discover tests
 cd web && npm run lint && npm run build
 ```
 
-Seven tests check the rules the findings depend on: Kepler's third law gives 1 AU for an Earth-like year, published orbits take priority, Earth's transit chance is about 1 in 215 and never goes above 1, estimated masses are dropped, minimum masses are counted separately, and a match needs both distance and mass. Every push also reruns the analysis and fails if `results.json` no longer matches the snapshot.
+Ten tests check the rules the findings depend on: Kepler's third law gives 1 AU for an Earth-like year, published orbits take priority, Earth's transit chance is about 1 in 215 and never goes above 1, estimated masses are dropped, minimum masses are counted separately, a match needs both distance and mass, and the refresh checks catch a new planet close to Earth or a truncated download. Every push also reruns the analysis and fails if `results.json` no longer matches the snapshot.
 
 ---
 
 ## Honest Limitations
 
+- **The findings above are dated.** The page refreshes monthly, but this README does not, so its figures describe 16 December 2026.
 - **The correction covers alignment only.** It ignores signal strength, how long each star was watched and gaps in coverage. Small planets and long years are missed more often than these figures show, so they cannot be read as how common planets are.
 - **The longest-year figure is thin.** Only 25 transit planets have a year between 300 and 1,000 days.
 - **870 of the 3,354 plotted masses are minimums.** Radial velocity alone does not reveal an orbit's tilt, so the true mass can be higher.

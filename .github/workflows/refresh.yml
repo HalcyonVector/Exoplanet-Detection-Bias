@@ -1,0 +1,47 @@
+name: Refresh planet data
+
+on:
+  schedule:
+    - cron: '23 5 5 * *'  # 05:23 UTC on the 5th of each month, off the hour because GitHub delays :00 jobs
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Download the archive, trying three times
+        run: |
+          for wait in 30 120 0; do
+            python analysis/fetch.py && exit 0
+            sleep $wait
+          done
+          exit 1
+      - name: Rerun the analysis and check the page's claims
+        run: |
+          python analysis/bias.py
+          python analysis/check_claims.py
+          python -m unittest discover tests
+      - name: Save the new data and publish the page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/raw web/public/results.json
+          git diff --cached --quiet && echo "No change" && exit 0
+          git commit -m "Refresh planet data"
+          git push
+          # A push made by a workflow does not start other workflows, so start the publish one directly.
+          gh workflow run pages.yml
