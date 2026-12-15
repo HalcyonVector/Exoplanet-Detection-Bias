@@ -135,16 +135,18 @@ export class Sky {
   private draw(rate: number) {
     const {c, w, h, now, goal} = this;
     if (!w || !h) return;
-    const isNarrow = w < 800;
+    const isNarrow = w < 940;
     for (const key of ['unroll', 'near', 'far', 'light', 'heavy', 'lean', 'earthBox'] as const) now[key] = ease(now[key], goal[key], rate);
     now.method = goal.method;
 
     // The stage: text sits left on wide screens and below on narrow ones.
-    const cx = isNarrow ? w * 0.5 : w * 0.64;
+    const cx = isNarrow ? w * 0.5 : w * (w < 1280 ? 0.7 : 0.64);
+    // Dots passing behind the text are dimmed so it stays readable.
+    const textEdge = isNarrow ? 0 : Math.min(96, w * 0.05) + 430;
     const cy = isNarrow ? h * 0.25 : h * 0.5;
-    const reach = isNarrow ? w * 0.7 : Math.max(h * 0.78, w * 0.46);
+    const reach = isNarrow ? Math.min(w * 0.7, h * 0.46) : Math.max(h * 0.78, w * 0.46);
     const core = isNarrow ? 12 : 24;
-    const plot = isNarrow ? {l: 46, r: w - 16, t: 72, b: h * 0.5} : {l: w * 0.42, r: w - 48, t: 88, b: h - 92};
+    const plot = isNarrow ? {l: 46, r: w - 16, t: 72, b: h * 0.5} : {l: Math.max(w * 0.42, textEdge + 100), r: w - 48, t: 88, b: h - 92};
     const radiusOf = (log: number) => core + ((log - now.near) / (now.far - now.near)) * (reach - core);
     const plotX = (log: number) => plot.l + ((log - now.near) / (now.far - now.near)) * (plot.r - plot.l);
     const plotY = (log: number) => plot.b - ((log - now.light) / (now.heavy - now.light)) * (plot.b - plot.t);
@@ -162,12 +164,12 @@ export class Sky {
     c.clip();
     let best: Dot | null = null;
     let bestDistance = 16 ** 2;
-    const boost = isNarrow ? 0.46 + roll * 0.14 : 1.12 - roll * 0.2;
+    const boost = isNarrow ? 0.46 + roll * 0.14 + Math.max(0, w - 400) / 1000 : 1.12 - roll * 0.2;
     for (const d of this.dots) {
       const isBorn = d.planet[2] <= this.year;
       d.born = this.isStill ? Number(isBorn) : ease(d.born, Number(isBorn), Math.min(1, rate * 1.2));
       const isOn = now.method === null || d.planet[1] === now.method;
-      let aim = isOn ? (now.method === null ? (isNarrow ? 0.42 : 0.56) : 0.68) : 0.06;
+      let aim = isOn ? (now.method === null ? (w < 600 ? 0.42 : 0.56) : 0.68) : 0.06;
       if (goal.unroll === 1 && !d.hasMass) aim = 0;
       if (goal.earthBox === 1) aim = d.twin ? 1 : aim * 0.5;
       d.alpha = ease(d.alpha, aim, this.isStill ? 1 : Math.min(1, rate * 1.4));
@@ -181,7 +183,10 @@ export class Sky {
       d.x = ox + (px - ox) * roll;
       d.y = oy + (py - oy) * roll;
       const outside = (1 - roll) * Math.max(0, Math.min(1, (now.near - d.logOrbit) * 4));
-      const alpha = d.alpha * Math.min(1, d.born * 2.5) * (1 - outside);
+      let shade = 1;
+      if (isNarrow && d.y > h * 0.52) shade = 0.3;
+      else if (!isNarrow && d.x < textEdge + 60 && Math.abs(d.y - h / 2) < h * 0.38) shade = Math.max(0.22, (d.x - textEdge) / 60);
+      const alpha = d.alpha * Math.min(1, d.born * 2.5) * (1 - outside) * shade;
       if (alpha < 0.01 || d.x < -20 || d.x > w + 20 || d.y < -20 || d.y > h + 20) continue;
       const flash = 1 + (isBorn ? (1 - d.born) * 3 : 0);
       const size = (d.twin && goal.earthBox === 1 ? 7 : d.size * (isOn ? 1 : 0.8)) * boost * flash;
@@ -281,7 +286,7 @@ export class Sky {
         if (!d.twin) continue;
         c.fillStyle = `rgba(255, 176, 102, ${now.earthBox})`;
         c.textAlign = d.logOrbit < 0 ? 'right' : 'left';
-        c.fillText(isNarrow ? d.planet[0].slice(5, 18) : d.planet[0], d.logOrbit < 0 ? x0 - 10 : x1 + 10, d.y);
+        c.fillText(w < 1280 ? d.planet[0].slice(5, 18) : d.planet[0], d.logOrbit < 0 ? x0 - 10 : x1 + 10, d.y);
       }
     }
     const isWide = now.far - now.near < 3.4;

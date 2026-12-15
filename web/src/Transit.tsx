@@ -47,7 +47,8 @@ export function Transit({bins}: {bins: Results['bins']}) {
   const [tilt, setTilt] = useState(0.1);
   const [hits, setHits] = useState<Set<number> | null>(null);
   const isStill = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const isPhone = useMediaQuery('(max-width: 800px)');
+  const isPhone = useMediaQuery('(max-width: 600px)');
+  const isTight = useMediaQuery('(min-width: 940px) and (max-width: 1279px)');
   const planet = PLANETS.find(p => p.id === id)!;
   const odds = planet.orbit / SUN_IN_AU;
   const limit = (Math.asin(1 / odds) * 180) / Math.PI;
@@ -196,7 +197,7 @@ export function Transit({bins}: {bins: Results['bins']}) {
         </VStack>
 
         <VStack gap={5} className="lab-controls">
-          {isPhone ? (
+          {isPhone || isTight ? (
             <Selector label="Planet" value={id} onChange={choose} width="100%" size="lg"
               options={PLANETS.map(p => ({value: p.id, label: p.label}))} />
           ) : (

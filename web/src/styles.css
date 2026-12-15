@@ -49,11 +49,12 @@ a:active { color: var(--color-accent); }
 
 .footer { position: relative; padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 5vw, 6rem) var(--spacing-8); background: var(--color-background-surface); }
 .footer-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 5vw, 5rem); }
+.footer p a { display: inline; }
 .footer-title { font-size: 1.25rem; font-weight: 560; }
 .footer-bar { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); }
 .waiting { min-height: 100vh; align-items: center; justify-content: center; }
 
-@media (max-width: 800px) {
+@media (max-width: 939px) {
   .step { justify-content: flex-end; padding-bottom: 7vh; }
   .step-hero { gap: var(--spacing-3); }
   .step-figure { font-size: 4.4rem; }
