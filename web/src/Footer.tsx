@@ -4,7 +4,7 @@ import {Link} from '@astryxdesign/core/Link';
 import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {whole} from './data';
-import type {Results} from './data';
+import type {Summary} from './data';
 
 const REPOSITORY = 'https://github.com/HalcyonVector/Exoplanet-Detection-Bias';
 
@@ -15,7 +15,7 @@ const Item = ({href, name, children}: {href: string; name: string; children: Rea
   <Text as="p" display="block" color="secondary"><Out href={href}>{name}</Out>. {children}</Text>
 );
 
-export function Footer({data}: {data: Results | null}) {
+export function Footer({data}: {data: Summary}) {
   return (
     <VStack as="footer" className="footer" gap={10}>
       <VStack className="footer-columns">
@@ -30,7 +30,7 @@ export function Footer({data}: {data: Results | null}) {
         <VStack gap={3}>
           <Heading level={2} className="footer-title">Data</Heading>
           <Item href="https://exoplanetarchive.ipac.caltech.edu/docs/pscp_about.html" name="NASA Exoplanet Archive">
-            Every confirmed planet{data && `, retrieved on ${data.retrieved}. ${whole(data.counts.controversial)} disputed ones are left out`}.
+            Every confirmed planet, retrieved on {data.retrieved}. {whole(data.counts.controversial)} disputed ones are left out.
           </Item>
           <Item href="https://nssdc.gsfc.nasa.gov/planetary/factsheet/" name="NASA Planetary Fact Sheet">
             Orbits, masses and sizes of our own planets.

@@ -169,8 +169,11 @@ docs/screenshots/        Images used in this README
 tests/
   test_bias.py           Tests for the cleaning rules and the geometry
 web/
+  prerender.js           Writes the rendered text into the built page
   public/results.json    Output of the analysis, read by the page
   src/
+    Page.tsx             The whole page, shared by the build and the browser
+    prerender.tsx        Renders the page to HTML during the build
     Story.tsx            Scroll story and its steps
     sky.ts               Canvas drawing of the planets, orbits and mass chart
     Transit.tsx          Tilt experiment and light curve
@@ -203,7 +206,7 @@ React page: sky, findings, transit experiment
 - **Planets each find stands for:** the inverse of that chance, averaged over the transit planets in each range of year length. [Winn and Fabrycky 2015](https://arxiv.org/abs/1410.4199) explain how full surveys correct for what they miss.
 - **Similar to a Solar System planet:** both orbit and measured mass within a factor of two.
 
-The page is fully static and published to GitHub Pages by a workflow. The method, count and correction figures come from `results.json`; the transit experiment is calculated in the browser.
+The page is fully static and published to GitHub Pages by a workflow. The method, count and correction figures come from `results.json`; the transit experiment is calculated in the browser. The build writes the finished text into the page, so it can be read before any script runs, and the planet list for the star map loads after it.
 
 ---
 

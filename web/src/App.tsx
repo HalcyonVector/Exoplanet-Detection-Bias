@@ -1,38 +1,26 @@
 import {useEffect, useState} from 'react';
-import {Banner} from '@astryxdesign/core/Banner';
-import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {Footer} from './Footer';
 import {Story} from './Story';
 import {Transit} from './Transit';
-import type {Results} from './data';
+import type {Planet, Results, Summary} from './data';
 
-export default function App() {
-  const [data, setData] = useState<Results | null>(null);
+export default function App({summary}: {summary: Summary}) {
+  const [planets, setPlanets] = useState<Planet[] | null>(null);
   const [hasFailed, setHasFailed] = useState(false);
   useEffect(() => {
     fetch(`${import.meta.env.BASE_URL}results.json`)
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then(setData, () => setHasFailed(true));
+      .then(r => (r.ok ? r.json() as Promise<Results> : Promise.reject(new Error(String(r.status)))))
+      .then(results => setPlanets(results.planets), () => setHasFailed(true));
   }, []);
 
   return (
     <>
       <VStack as="main">
-        {data ? (
-          <>
-            <Story data={data} />
-            <Transit bins={data.bins} />
-          </>
-        ) : (
-          <VStack className="waiting">
-            {hasFailed
-              ? <Banner status="error" title="The planet data did not load" description="Reload the page to try again." />
-              : <Text color="secondary">Loading the planets</Text>}
-          </VStack>
-        )}
+        <Story data={summary} planets={planets} hasFailed={hasFailed} />
+        <Transit bins={summary.bins} />
       </VStack>
-      <Footer data={data} />
+      <Footer data={summary} />
     </>
   );
 }

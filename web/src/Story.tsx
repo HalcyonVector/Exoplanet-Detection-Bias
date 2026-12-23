@@ -1,4 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import {Heading} from '@astryxdesign/core/Heading';
 import {Link} from '@astryxdesign/core/Link';
@@ -6,7 +7,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {VStack} from '@astryxdesign/core/VStack';
 import {useMediaQuery} from '@astryxdesign/core/hooks';
 import {METHODS, short, whole} from './data';
-import type {Planet, Results} from './data';
+import type {Planet, Summary} from './data';
 import {Sky} from './sky';
 import type {Scene} from './sky';
 
@@ -25,18 +26,14 @@ const SCENES: Scene[] = [
 
 type Hover = {planet: Planet; x: number; y: number} | null;
 
-export function Story({data}: {data: Results}) {
+/** The text shows at once. `planets` is null until the list has loaded, and the star map waits for it. */
+export function Story({data, planets, hasFailed}: {data: Summary; planets: Planet[] | null; hasFailed: boolean}) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const sky = useRef<Sky | null>(null);
   const intro = useRef(0);
   const isStill = useMediaQuery('(prefers-reduced-motion: reduce)');
-  const lastYear = useMemo(() => Math.max(...data.planets.map(p => p[2])), [data]);
-  const perYear = useMemo(() => {
-    const totals: Record<number, number> = {};
-    for (const p of data.planets) totals[p[2]] = (totals[p[2]] ?? 0) + 1;
-    return totals;
-  }, [data]);
+  const {lastYear, perYear, twins} = data;
   const [year, setYear] = useState(lastYear);
   const [hover, setHover] = useState<Hover>(null);
 
@@ -55,8 +52,9 @@ export function Story({data}: {data: Results}) {
   }, [isStill, lastYear]);
 
   useEffect(() => {
+    if (!planets) return;
     const node = canvas.current!;
-    const engine = new Sky(node, data.planets, data.solar, SCENES[0], isStill);
+    const engine = new Sky(node, planets, data.solar, SCENES[0], isStill);
     sky.current = engine;
     engine.onHover = (planet, x, y) => setHover(planet && {planet, x, y});
     const fit = new ResizeObserver(([entry]) => engine.resize(entry.contentRect.width, entry.contentRect.height));
@@ -86,7 +84,7 @@ export function Story({data}: {data: Results}) {
       window.removeEventListener('scroll', onScroll);
       cancelAnimationFrame(intro.current);
     };
-  }, [data, isStill, lastYear, replay]);
+  }, [data, planets, isStill, lastYear, replay]);
 
   const known = useMemo(() => {
     let total = 0;
@@ -94,7 +92,6 @@ export function Story({data}: {data: Results}) {
     return total;
   }, [perYear, year]);
   const count = (i: number) => whole(data.methods[i].planets);
-  const twins = data.planets.filter(p => p[4] !== null && p[3] >= 0.5 && p[3] <= 2 && p[4] >= 0.5 && p[4] <= 2).length;
 
   return (
     <VStack as="section" ref={section} className="story"
@@ -127,9 +124,10 @@ export function Story({data}: {data: Results}) {
           <Text className="clock-year">{String(year)}</Text>
           <VStack gap={1}>
             <Text>{whole(known)} planets with a known orbit</Text>
-            {!isStill && <Button label="Replay the discoveries" variant="secondary" size="sm" onClick={replay} />}
+            {!isStill && !hasFailed && <Button label="Replay the discoveries" variant="secondary" size="sm" onClick={replay} />}
           </VStack>
         </VStack>
+        {hasFailed && <Banner className="map-error" status="error" title="The planet map did not load" description="Reload the page to try again." />}
         <VStack className="heat" gap={1}>
           <VStack className="heat-bar" />
           <VStack className="heat-ends"><Text size="sm" color="secondary">Cool stars</Text><Text size="sm" color="secondary">Hot stars</Text></VStack>

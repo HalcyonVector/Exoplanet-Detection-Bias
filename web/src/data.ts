@@ -14,6 +14,24 @@ export type Results = {
   retrieved: string;
 };
 
+/** What the text needs, small enough to sit in the page itself. Everything but the planet list, plus totals from it. */
+export type Summary = Omit<Results, 'planets'> & {
+  lastYear: number;
+  perYear: Record<number, number>;
+  /** Planets within a factor of two of Earth's distance and mass. */
+  twins: number;
+};
+export function summarise({planets, ...rest}: Results): Summary {
+  const perYear: Record<number, number> = {};
+  for (const p of planets) perYear[p[2]] = (perYear[p[2]] ?? 0) + 1;
+  return {
+    ...rest,
+    perYear,
+    lastYear: Math.max(...planets.map(p => p[2])),
+    twins: planets.filter(p => p[4] !== null && p[3] >= 0.5 && p[3] <= 2 && p[4] >= 0.5 && p[4] <= 2).length,
+  };
+}
+
 export const METHODS = ['Transit', 'Radial velocity', 'Microlensing', 'Direct imaging', 'Other methods'];
 export const whole = (n: number) => Math.round(n).toLocaleString('en-GB');
 export const short = (n: number) => (n >= 10 ? whole(n) : String(Number(n.toPrecision(2))));

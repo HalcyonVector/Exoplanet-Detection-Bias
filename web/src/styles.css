@@ -27,6 +27,7 @@ a:active { color: var(--color-accent); }
 
 .clock { flex-direction: row; align-items: center; gap: var(--spacing-5); margin-top: var(--spacing-4); }
 .clock-year { font-size: clamp(2.6rem, 4vw, 4rem); line-height: 1; font-weight: 560; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.map-error { max-width: 26rem; }
 .heat { max-width: 15rem; }
 .heat-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--star-cool), var(--star-orange), var(--star-sun), var(--star-hot)); }
 .heat-ends { flex-direction: row; justify-content: space-between; }
@@ -52,7 +53,6 @@ a:active { color: var(--color-accent); }
 .footer p a { display: inline; }
 .footer-title { font-size: 1.25rem; font-weight: 560; }
 .footer-bar { flex-direction: row; flex-wrap: wrap; gap: var(--spacing-2) var(--spacing-6); }
-.waiting { min-height: 100vh; align-items: center; justify-content: center; }
 
 @media (max-width: 939px) {
   .step { justify-content: flex-end; padding-bottom: 7vh; }
